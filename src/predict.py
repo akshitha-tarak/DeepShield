@@ -27,18 +27,14 @@ def load_detector():
     return model, checkpoint["class_names"]
 
 def predict_image(image, model, classes):
-    image = image.convert("RGB")
-    image = transform(image).unsqueeze(0)
+    image = transform(image.convert("RGB")).unsqueeze(0)
 
     with torch.no_grad():
-        output = model(image)
-        probs = torch.softmax(output, dim=1)[0]
+        probs = torch.softmax(model(image), dim=1)[0]
 
     index = probs.argmax().item()
 
-    results = {
+    return classes[index], {
         classes[i]: round(probs[i].item() * 100, 2)
         for i in range(len(classes))
     }
-
-    return classes[index], results
